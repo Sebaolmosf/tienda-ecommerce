@@ -4,6 +4,7 @@ class Pedido {
     this.cliente = cliente;
     this.productos = productos;
     this.estado = "pendiente";
+    this.pagoConfirmado = false;
   }
 
   calcularTotal() {
@@ -13,11 +14,33 @@ class Pedido {
     );
   }
 
+  confirmarPago(confirmacion) {
+    if (confirmacion !== true) {
+      return false;
+    }
+
+    this.pagoConfirmado = true;
+    this.cambiarEstado("pagado");
+    return true;
+  }
+
   cambiarEstado(nuevoEstado) {
-    const estadosValidos = ["pendiente", "pagado", "enviado", "entregado", "cancelado"];
+    const estadosValidos = [
+      "pendiente",
+      "pagado",
+      "enviado",
+      "entregado",
+      "cancelado"
+    ];
+
     if (!estadosValidos.includes(nuevoEstado)) {
       throw new Error("Estado de pedido no válido");
     }
+
+    if (nuevoEstado === "pagado" && !this.pagoConfirmado) {
+      throw new Error("El pago no ha sido confirmado");
+    }
+
     this.estado = nuevoEstado;
   }
 }
